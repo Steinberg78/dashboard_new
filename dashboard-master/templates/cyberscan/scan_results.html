@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Résultats du scan</h2>
+  <p><strong>Type de scan :</strong> {{ scan.get_scan_type_display }}</p>
+  <p><strong>Cible :</strong> {{ scan.target }}</p>
+  <p><strong>Date :</strong> {{ scan.created_at }}</p>
+  <h4>Détails :</h4>
+  <div class="mb-4">
+    <canvas id="vtChart" width="400" height="150"></canvas>
+  </div>
+  <pre style="background:#eee;max-height:300px;overflow:auto;">DEBUG : {{ resultats|safe }}</pre>
+  {% for resultat in resultats %}
+    {% if resultat.details.error and resultat.details.error.code == 'ForbiddenError' %}
+      <div class="alert alert-warning">
+        <strong>Attention :</strong> L'URL scannée est privée ou inaccessible publiquement. VirusTotal ne peut pas l'analyser.
+      </div>
+    {% elif resultat.details.error %}
+      <div class="alert alert-danger">
+        <strong>Erreur :</strong> {{ resultat.details.error.message }}
+      </div>
+    {% endif %}
+    <pre>{{ resultat.details|safe }}</pre>
+    {% if resultat.vt_report_error %}
+      <div class="alert alert-warning">
+        <strong>Erreur VirusTotal :</strong> {{ resultat.vt_report_error }}
+      </div>
+    {% endif %}
+    {% if resultat.vt_report %}
+      <ul class="nav nav-tabs mb-3" id="scanTabs-{{ resultat.id }}" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="vt-tab-{{ resultat.id }}" data-bs-toggle="tab" data-bs-target="#vt-{{ resultat.id }}" type="button" role="tab" aria-controls="vt-{{ resultat.id }}" aria-selected="true">Rapport VirusTotal</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="detail-tab-{{ resultat.id }}" data-bs-toggle="tab" data-bs-target="#detail-{{ resultat.id }}" type="button" role="tab" aria-controls="detail-{{ resultat.id }}" aria-selected="false">Détail analyse</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="reco-tab-{{ resultat.id }}" data-bs-toggle="tab" data-bs-target="#reco-{{ resultat.id }}" type="button" role="tab" aria-controls="reco-{{ resultat.id }}" aria-selected="false">Recommandation</button>
+        </li>
+      </ul>
+      <div class="tab-content mb-3" id="scanTabsContent-{{ resultat.id }}">
+        <div class="tab-pane fade show active" id="vt-{{ resultat.id }}" role="tabpanel" aria-labelledby="vt-tab-{{ resultat.id }}">
+          <h5>Rapport VirusTotal</h5>
+          <table class="table table-bordered table-sm mb-3">
+            <tr><th>Date</th><td>{{ resultat.vt_report.data.attributes.date }}</td></tr>
+            <tr><th>Statut</th><td>{{ resultat.vt_report.data.attributes.status }}</td></tr>
+            <tr><th>Type</th><td>{{ resultat.vt_report.data.type }}</td></tr>
+            <tr><th>ID</th><td>{{ resultat.vt_report.data.id }}</td></tr>
+            <tr><th>Lien analyse</th><td><a href="{{ resultat.vt_report.data.links.self }}" target="_blank">{{ resultat.vt_report.data.links.self }}</a></td></tr>
+            {% if resultat.vt_report.data.links.item %}
+            <tr><th>Lien item</th><td><a href="{{ resultat.vt_report.data.links.item }}" target="_blank">{{ resultat.vt_report.data.links.item }}</a></td></tr>
+            {% endif %}
+          </table>
+        </div>
+        <div class="tab-pane fade" id="detail-{{ resultat.id }}" role="tabpanel" aria-labelledby="detail-tab-{{ resultat.id }}">
+          <h5>Détail analyse</h5>
+          {% if resultat.vt_report.data.attributes.results %}
+            <table class="table table-bordered table-sm mb-3">
+              <thead>
+                <tr>
+                  <th>Moteur</th>
+                  <th>Catégorie</th>
+                  <th>Résultat</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for engine, info in resultat.vt_report.data.attributes.results.items %}
+                  <tr>
+                    <td>{{ engine }}</td>
+                    <td>{{ info.category }}</td>
+                    <td>{{ info.result }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="mb-2">
+              <strong>Statistiques :</strong>
+              <ul>
+                <li>Inoffensif : {{ resultat.vt_report.data.attributes.stats.harmless }}</li>
+                <li>Non détecté : {{ resultat.vt_report.data.attributes.stats.undetected }}</li>
+                <li>Malveillant : {{ resultat.vt_report.data.attributes.stats.malicious }}</li>
+                <li>Suspect : {{ resultat.vt_report.data.attributes.stats.suspicious }}</li>
+              </ul>
+            </div>
+          {% elif resultat.details %}
+            <h6>Détails extraits du scan :</h6>
+            <table class="table table-bordered table-sm mb-3">
+              <tbody>
+                {% if resultat.details.data %}
+                  {% if resultat.details.data.attributes %}
+                    <tr><th>Statut</th><td>{{ resultat.details.data.attributes.status }}</td></tr>
+                    <tr><th>Type</th><td>{{ resultat.details.data.type }}</td></tr>
+                    <tr><th>ID</th><td>{{ resultat.details.data.id }}</td></tr>
+                    <tr><th>Date</th><td>{{ resultat.details.data.attributes.date }}</td></tr>
+                  {% endif %}
+                  {% if resultat.details.data.links %}
+                    <tr><th>Lien analyse</th><td><a href="{{ resultat.details.data.links.self }}" target="_blank">{{ resultat.details.data.links.self }}</a></td></tr>
+                    {% if resultat.details.data.links.item %}
+                      <tr><th>Lien item</th><td><a href="{{ resultat.details.data.links.item }}" target="_blank">{{ resultat.details.data.links.item }}</a></td></tr>
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+                {% if resultat.summary %}
+                  <tr><th>Résumé</th><td>{{ resultat.summary }}</td></tr>
+                {% endif %}
+                {% if resultat.details.error %}
+                  <tr><th>Erreur</th><td>{{ resultat.details.error.message }}</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+            <h6>Informations brutes du scan :</h6>
+            <pre id="json-raw-{{ resultat.id }}" style="background:#222;color:#eee;padding:10px;border-radius:6px;max-height:400px;overflow:auto;"></pre>
+            <script>
+              try {
+                var data = {{ resultat.details|safe }};
+                var el = document.getElementById('json-raw-{{ resultat.id }}');
+                el.textContent = JSON.stringify(data, null, 2);
+              } catch(e) {
+                document.getElementById('json-raw-{{ resultat.id }}').textContent = 'Erreur de formatage des données.';
+              }
+            </script>
+          {% else %}
+            <div class="alert alert-info">Aucun détail d’analyse disponible pour ce résultat.</div>
+          {% endif %}
+        </div>
+        <div class="tab-pane fade" id="reco-{{ resultat.id }}" role="tabpanel" aria-labelledby="reco-tab-{{ resultat.id }}">
+          <h5>Recommandation</h5>
+          <div class="alert alert-primary mb-2">{{ resultat.ml_reco }}</div>
+          <ul>
+            <li>Si le fichier est détecté comme malveillant, ne l’ouvrez pas et supprimez-le immédiatement.</li>
+            <li>Gardez votre antivirus à jour et effectuez des analyses régulières.</li>
+            <li>En cas de doute, demandez l’avis d’un expert en cybersécurité.</li>
+            <li>Consultez les liens VirusTotal pour plus d’informations sur la menace.</li>
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+    {% if resultat.details.report %}
+      <h5>Rapport VirusTotal :</h5>
+      <pre>{{ resultat.details.report|safe }}</pre>
+    {% endif %}
+    <form method="post" action="">
+      {% csrf_token %}
+      <label for="gravite-{{ resultat.id }}">Gravité de la vulnérabilité :</label>
+      <select id="gravite-{{ resultat.id }}" name="gravite-{{ resultat.id }}" class="form-select gravite-select" style="max-width:200px;">
+        <option value="faible">Faible</option>
+        <option value="moyen">Moyen</option>
+        <option value="eleve">Élevé</option>
+      </select>
+      <button type="submit" class="btn btn-sm btn-success mt-2">Enregistrer</button>
+    </form>
+  {% empty %}
+    <p>Aucun résultat.</p>
+  {% endfor %}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function toggleDetails(id) {
+      var el = document.getElementById(id);
+      if (el.style.display === "none") {
+        el.style.display = "block";
+      } else {
+        el.style.display = "none";
+      }
+    }
+    // Récupère les stats VirusTotal du premier résultat avec rapport
+    function getVTStats() {
+      {% for resultat in resultats %}
+        {% if resultat.vt_report %}
+          return [
+            {{ resultat.vt_report.data.attributes.stats.harmless|default:0 }},
+            {{ resultat.vt_report.data.attributes.stats.undetected|default:0 }},
+            {{ resultat.vt_report.data.attributes.stats.malicious|default:0 }},
+            {{ resultat.vt_report.data.attributes.stats.suspicious|default:0 }}
+          ];
+        {% endif %}
+      {% endfor %}
+      return [0,0,0,0];
+    }
+    function renderVTChart() {
+      const ctx = document.getElementById('vtChart').getContext('2d');
+      const data = getVTStats();
+      window.vtChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Inoffensif', 'Non détecté', 'Malveillant', 'Suspect'],
+          datasets: [{
+            label: 'Détection VirusTotal',
+            data: data,
+            backgroundColor: ['#4caf50', '#2196f3', '#f44336', '#ffc107'],
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderVTChart();
+    });
+  </script>
+  <a href="{% url 'cyberscan:scan' %}" class="btn btn-secondary mt-3">Nouveau scan</a>
+  <a href="{% url 'cyberscan:export_scan_csv' scan.id %}" class="btn btn-success mt-3 ml-2">Exporter en CSV</a>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static %}
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Scan_IA Security {% block title %}{% endblock %}</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/main.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+  </head>
+  <body class="app-body">
+    <nav class="topbar navbar fixed-top navbar-expand-md">
+      <div class="brand-block">
+        <span class="brand-mark">S</span>
+        <span>Scan_IA Security</span>
+      </div>
+
+      <div class="topbar-actions ml-auto">
+        <div class="user-pill">
+          <span class="user-dot"></span>
+          {{ request.user.username }}
+        </div>
+
+        <form action="{% url 'authentication:logout' %}" method="POST" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">Déconnexion</button>
+        </form>
+      </div>
+    </nav>
+
+    <div class="container-fluid app-shell">
+      <div class="row">
+        {% include 'partials/_sidebar.html' %}
+
+        <main role="main" class="main-panel col-md-9 ml-sm-auto col-lg-10 px-4">
+          <div class="page-shell">
+            {% block content %}{% endblock %}
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+    <script>
+      window.jQuery || document.write('<script src="/docs/4.4/static/js/vendor/jquery.slim.min.js"><\/script>');
+    </script>
+    <script src="/docs/4.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-6khuMg9gaYr5AxOqhkVIODVIvm9ynTT5J4V1cfthmT+emCG6yVmEZsRHdxlotUnm" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.9.0/feather.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+  </body>
+</html>

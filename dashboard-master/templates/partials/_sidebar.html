@@ -1,0 +1,75 @@
+{% load static %}
+<nav class="sidebar col-md-2 d-none d-md-block">
+  <div class="sidebar-sticky">
+    <div class="sidebar-brand">
+      <span class="brand-mark small">S</span>
+      <span>Security Hub</span>
+    </div>
+
+    <div class="nav-section">
+      <span class="section-title">Vue d’ensemble</span>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link active" href="#">
+            <span data-feather="home"></span>
+            Dashboard
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <span class="section-title">Cybersécurité</span>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cyberscan:scan' %}">
+            <span data-feather="shield"></span>
+            Scanner une cible
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cyberscan:vulnscan' %}">
+            <span data-feather="alert-triangle"></span>
+            Scanner une vulnérabilité
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <span class="section-title">Historique</span>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cyberscan:scan_history' %}">
+            <span data-feather="activity"></span>
+            Historique des scans
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cyberscan:vulnerability_history' %}">
+            <span data-feather="file-text"></span>
+            Historique des vulnérabilités
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <span class="section-title">Compte</span>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'authentication:register' %}">
+            <span data-feather="user-plus"></span>
+            Créer un compte
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'authentication:login' %}">
+            <span data-feather="log-in"></span>
+            Se connecter
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

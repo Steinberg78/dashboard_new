@@ -1,0 +1,59 @@
+{% extends 'base_auth.html' %}
+{% load static %}
+
+
+{% block content %}
+
+<div class="auth-shell">
+  <div class="auth-brand">
+    <span class="brand-mark">C</span>
+    CyberShield Dashboard
+  </div>
+
+  <div class="card auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="auth-header text-center">
+        <p class="eyebrow">Bienvenue</p>
+        <h4>Connexion</h4>
+        <p class="auth-subtitle">Accédez à votre espace de gestion et de cybersécurité.</p>
+      </div>
+
+      <form action="{% url 'authentication:login' %}" method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% include 'partials/_messages.html' %}
+        <div class="form-group">
+          <label for="usernameField">Nom d’utilisateur</label>
+          <input
+            type="text"
+            name="username"
+            placeholder="Entrez votre nom d’utilisateur"
+            id="usernameField"
+            value="{{fieldValues.username}}"
+            class="form-control form-control-sm"
+          />
+        </div>
+        <div class="form-group">
+          <label for="passwordField">Mot de passe</label>
+          <input
+            type="password"
+            name="password"
+            placeholder="Entrez votre mot de passe"
+            class="form-control form-control-sm"
+            id="passwordField"
+          />
+        </div>
+        <button type="submit" class="btn btn-block submit-btn">Se connecter</button>
+      </form>
+
+      <div class="auth-footer">
+        <span>Pas encore de compte ?</span>
+        <a href="{% url 'authentication:register' %}">Créer un compte</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/register.js' %}"></script>
+
+{% endblock content %}

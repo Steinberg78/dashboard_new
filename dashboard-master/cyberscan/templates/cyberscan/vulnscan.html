@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Scanner une vulnérabilité</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="cible">Cible (URL/IP) :</label>
+            <input class="form-control" type="url" id="cible" name="cible" required>
+        </div>
+        <button class="btn btn-primary mt-3" type="submit">Lancer le scan</button>
+    </form>
+    <a class="btn btn-link mt-3" href="{% url 'cyberscan:vulnerability_history' %}">Voir l’historique des vulnérabilités</a>
+</div>
+{% endblock %}

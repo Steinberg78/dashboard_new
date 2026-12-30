@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header mb-4">
+  <div>
+    <p class="eyebrow" style="margin-bottom: 0.5rem;">Analyse de sécurité</p>
+    <h2>Lancer un scan de cybersécurité</h2>
+  </div>
+</div>
+
+<div class="dashboard-card glass-card">
+  <form method="post" enctype="multipart/form-data" class="scan-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary launch-btn">Lancer le scan</button>
+  </form>
+</div>
+{% endblock %}
